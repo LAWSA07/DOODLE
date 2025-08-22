@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List
 import base64
@@ -128,13 +129,23 @@ class ModelManager:
 
 
 app = FastAPI()
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000", "http://127.0.0.1:3001"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 model_manager = ModelManager()
 
 
 @app.on_event("startup")
 async def startup_event() -> None:
     # Path relative to this file when deployed on Vercel
-    model_manager.load_model("api/model/best.pt")
+    model_manager.load_model("model/best.pt")
 
 
 @app.get("/api/py/health")
